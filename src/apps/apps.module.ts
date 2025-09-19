@@ -11,6 +11,8 @@ import { AppsEnabledService } from '@waha/apps/app_sdk/services/AppsEnabledServi
 import { AppsService } from '@waha/apps/app_sdk/services/IAppsService';
 import { ChatwootLocalesController } from '@waha/apps/chatwoot/api/chatwoot.locales.controller';
 import { ChatWootExports } from '@waha/apps/chatwoot/chatwoot.module';
+import { SecretarAIModule } from '@waha/apps/secretarai/secretarai.module';
+import { SecretarAIService } from '@waha/apps/secretarai/services/SecretarAIService';
 import { parseBool } from '@waha/helpers';
 import { RMutexModule } from '@waha/modules/rmutex';
 
@@ -67,6 +69,7 @@ const IMPORTS = [
     },
   }),
   ...ChatWootExports.imports,
+  SecretarAIModule,
 ];
 
 const AppsEnabled = {
@@ -77,6 +80,7 @@ const AppsEnabled = {
       provide: AppsService,
       useClass: AppsEnabledService,
     },
+    SecretarAIService,
     ...ChatWootExports.providers,
   ],
 };
@@ -106,7 +110,11 @@ function checkApiKey() {
 }
 
 const enabled = parseBool(process.env.WAHA_APPS_ENABLED);
+console.log(`[DEBUG] WAHA_APPS_ENABLED=${process.env.WAHA_APPS_ENABLED}, parsed=${enabled}`);
 if (enabled) {
   checkApiKey();
+  console.log('[DEBUG] Apps are ENABLED - using AppsEnabled');
+} else {
+  console.log('[DEBUG] Apps are DISABLED - using AppsDisabled');
 }
 export const AppsModuleExports = enabled ? AppsEnabled : AppsDisabled;

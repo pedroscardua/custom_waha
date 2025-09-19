@@ -33,7 +33,7 @@ __metadata:
       optional: true
     sharp:
       optional: true
-  checksum: 7dfd2e5029c507ba1298253bad83e6cde5c5a27f2cf88c80723a0a00db7c9fe1c7a1877b2a32bbb7527640b282e5e728f8e8b139d51f5586abb68be3599035f7
+  checksum: 8e8955fc0347d57439d6f530acc027d3d222e0b16400abf00c137a5e75acc41897a174d6c3cf473ee6008c0518229c3dbfe903d7fbcf7fb31d00a2fc6d908761
   languageName: node
   linkType: hard
 
@@ -1219,14 +1219,43 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cacheable/node-cache@npm:^1.4.0":
-  version: 1.5.6
-  resolution: "@cacheable/node-cache@npm:1.5.6"
+"@cacheable/memoize@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "@cacheable/memoize@npm:2.0.1"
   dependencies:
-    cacheable: ^1.10.0
-    hookified: ^1.9.1
-    keyv: ^5.3.3
-  checksum: 3b0670ba9fc13bfe90bcc5d0eae35d825b4a7dd05b5e5785eccf3a1263c6441cce19b6fbedbbc3a63f4a4182b9f022891e227229114f70d6032f1226f4e97805
+    "@cacheable/utils": ^2.0.1
+  checksum: d7fb5dfef1a5201ce3750b7ccba8b9a932c7002713e69856917b4acda487d96f95f9baaa819efac3fb2f3223ea81fad95a8bb7ed2ffec5ab7667d57b64b0d418
+  languageName: node
+  linkType: hard
+
+"@cacheable/memory@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "@cacheable/memory@npm:2.0.1"
+  dependencies:
+    "@cacheable/memoize": ^2.0.1
+    "@cacheable/utils": ^2.0.1
+    "@keyv/bigmap": ^1.0.0
+    hookified: ^1.12.0
+    keyv: ^5.5.1
+  checksum: a6f296ac1701c5e95547c60b21d16a473378b469d4de521f14e7b269b2acd11857fc43590420ee39b936da520f0c6e1544430e5046a5628a4e2891af3b878411
+  languageName: node
+  linkType: hard
+
+"@cacheable/node-cache@npm:^1.4.0":
+  version: 1.7.1
+  resolution: "@cacheable/node-cache@npm:1.7.1"
+  dependencies:
+    cacheable: ^2.0.1
+    hookified: ^1.12.0
+    keyv: ^5.5.1
+  checksum: c00b40065fd5fc466fe40cfe4a7d7076372acf65ed0863bdc16ec6321bb8b0c1ebf86c996e83d4049232da0e75f77e3f6941a90d9d9dd847c53f7d6ca05a9e1e
+  languageName: node
+  linkType: hard
+
+"@cacheable/utils@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "@cacheable/utils@npm:2.0.1"
+  checksum: 2ae6978d7b63208f89e9862968bfd2734b9ab58d799c6f65fcbb82ef66b47f9d482573acd5f216a846ba8eadb09a45ff2c6f3a9156af73b3e5de0046932fdfb3
   languageName: node
   linkType: hard
 
@@ -2127,12 +2156,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@keyv/serialize@npm:^1.0.3":
-  version: 1.0.3
-  resolution: "@keyv/serialize@npm:1.0.3"
+"@keyv/bigmap@npm:^1.0.0":
+  version: 1.0.1
+  resolution: "@keyv/bigmap@npm:1.0.1"
   dependencies:
-    buffer: ^6.0.3
-  checksum: 5f7b90e8ae76d2a1850a1982cf382aea3ff7cef1f82bea793657e47d8f700609597f317607de07245b40c30b764a19fc7d4efa177d4dc42f6ed4d0a7b5f4e173
+    hookified: ^1.12.0
+  checksum: c194befcd9903cdb98d8ecbedb64e491db64bde30bb446cc3d3d726748a5076f2d99e0f23b7286e33666aa37aad30db8f25acd80e08aa7674da490d46d2e3b1b
+  languageName: node
+  linkType: hard
+
+"@keyv/serialize@npm:^1.1.1":
+  version: 1.1.1
+  resolution: "@keyv/serialize@npm:1.1.1"
+  checksum: 2963ba90a6ca1cad7e4c1ff2de09326841eba4bca90dc52508fdc92ef88972ffd8ae8be48de80cfa9a864617955f146bb6dca700f5790118fefd74880d432ca7
   languageName: node
   linkType: hard
 
@@ -5166,13 +5202,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cacheable@npm:^1.10.0":
-  version: 1.10.0
-  resolution: "cacheable@npm:1.10.0"
+"cacheable@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "cacheable@npm:2.0.1"
   dependencies:
-    hookified: ^1.8.2
-    keyv: ^5.3.3
-  checksum: 407c15881c9f5ec15bfe6fa8dbe564bb9c90e3cb2f0a17d3c3d949e117467ed63748aa3685dfcaf8b8fb52727ed176c4a190f7bd7aa644f8b4da8c7ed6593df3
+    "@cacheable/memoize": ^2.0.1
+    "@cacheable/memory": ^2.0.1
+    "@cacheable/utils": ^2.0.1
+    hookified: ^1.12.0
+    keyv: ^5.5.1
+  checksum: 01e20a06959f1e9fe25d685f6ebb68e211c7b8f2260ea46d7d26104a407830aa715037b259a3d3df0d12f67a3195708f96f9da6ed6b222f9317aaad30eba6afa
   languageName: node
   linkType: hard
 
@@ -7320,10 +7359,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"hookified@npm:^1.8.2, hookified@npm:^1.9.1":
-  version: 1.9.1
-  resolution: "hookified@npm:1.9.1"
-  checksum: 9c2538a88f584e403d9b5c84741fb9731dd99734a71d86b44453789fcadacfe4c5ed10b70efd69a253286e26c54c96eae4b809120a3eb855e1d0ac7dda73bbdc
+"hookified@npm:^1.12.0":
+  version: 1.12.1
+  resolution: "hookified@npm:1.12.1"
+  checksum: 315a59e3946eb1fa374db0855649fb53925e68c98146680083ecaada143af9dac1c4a2a219c62e7c365ae65b505b801425c659292341d4bfbd3a930a45bd5e11
   languageName: node
   linkType: hard
 
@@ -8420,12 +8459,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"keyv@npm:^5.3.3":
-  version: 5.3.4
-  resolution: "keyv@npm:5.3.4"
+"keyv@npm:^5.5.1":
+  version: 5.5.2
+  resolution: "keyv@npm:5.5.2"
   dependencies:
-    "@keyv/serialize": ^1.0.3
-  checksum: f31ed9a025e9581f07aad3a2e445cebbc09dd301f9580d93117b08521073a0f5ff6f2639a8a51fb36734f27697fcadb697f2b8e16215e500055669aa585d4307
+    "@keyv/serialize": ^1.1.1
+  checksum: 741d09dc333fa979463b4d427635b63ec7015a0773128c4842e18d02b70dc9810bd9fe842d8a893409fd9136168be8fa2b41375bb0f9e2047c46c35969f7c558
   languageName: node
   linkType: hard
 
@@ -10140,7 +10179,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pino@npm:^9.0.0, pino@npm:^9.6":
+"pino@npm:^9.0.0":
   version: 9.7.0
   resolution: "pino@npm:9.7.0"
   dependencies:
@@ -10158,6 +10197,27 @@ __metadata:
   bin:
     pino: bin.js
   checksum: 73422d6b0d37f0c08c69ae78d6e536ab4895b3ca7906ecbef233450ae51e18c03f1560b000562226af129c029e1848b8522929762a09d072ce55a4c4d7270aea
+  languageName: node
+  linkType: hard
+
+"pino@npm:^9.6":
+  version: 9.10.0
+  resolution: "pino@npm:9.10.0"
+  dependencies:
+    atomic-sleep: ^1.0.0
+    fast-redact: ^3.1.1
+    on-exit-leak-free: ^2.1.0
+    pino-abstract-transport: ^2.0.0
+    pino-std-serializers: ^7.0.0
+    process-warning: ^5.0.0
+    quick-format-unescaped: ^4.0.3
+    real-require: ^0.2.0
+    safe-stable-stringify: ^2.3.1
+    sonic-boom: ^4.0.1
+    thread-stream: ^3.0.0
+  bin:
+    pino: bin.js
+  checksum: fa481fd184f8643a48127b546de4b954ab3d1bd808625530b2cdbfe1b58da73905e937769ac3d29744c670c4baa8f0d856015540e1e02379737f532224e8de8c
   languageName: node
   linkType: hard
 
@@ -10368,7 +10428,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"protobufjs@npm:^7.2.4, protobufjs@npm:^7.2.5":
+"protobufjs@npm:^7.2.4":
+  version: 7.5.4
+  resolution: "protobufjs@npm:7.5.4"
+  dependencies:
+    "@protobufjs/aspromise": ^1.1.2
+    "@protobufjs/base64": ^1.1.2
+    "@protobufjs/codegen": ^2.0.4
+    "@protobufjs/eventemitter": ^1.1.0
+    "@protobufjs/fetch": ^1.1.0
+    "@protobufjs/float": ^1.0.2
+    "@protobufjs/inquire": ^1.1.0
+    "@protobufjs/path": ^1.1.2
+    "@protobufjs/pool": ^1.1.0
+    "@protobufjs/utf8": ^1.1.0
+    "@types/node": ">=13.7.0"
+    long: ^5.0.0
+  checksum: 53bf83b9a726b05d43da35bb990dba7536759787dccea9a67b8f31be9df470ba17f1f1b982ca19956cfc7726f3ec7e0e883ca4ad93b5ec753cc025a637fc704f
+  languageName: node
+  linkType: hard
+
+"protobufjs@npm:^7.2.5":
   version: 7.5.3
   resolution: "protobufjs@npm:7.5.3"
   dependencies:

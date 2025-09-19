@@ -2,7 +2,7 @@ import { Field, Index, Schema } from '@waha/core/storage/Schema';
 
 export const NowebContactSchema = new Schema(
   'contacts',
-  [new Field('id', 'TEXT'), new Field('data', 'TEXT')],
+  [new Field('id', 'TEXT'), new Field('data', 'TEXT'), new Field('hasread', 'BOOLEAN')],
   [new Index('contacts_id_index', ['id'])],
 );
 
@@ -86,7 +86,7 @@ export const NOWEB_STORE_SCHEMA = [
 
 export const Migrations: string[] = [
   // Contacts
-  'CREATE TABLE IF NOT EXISTS contacts (id TEXT PRIMARY KEY, data TEXT)',
+  'CREATE TABLE IF NOT EXISTS contacts (id TEXT PRIMARY KEY, data TEXT, hasread BOOLEAN DEFAULT FALSE, ai_actived BOOLEAN DEFAULT null, ai_agent_id TEXT DEFAULT null)',
   'CREATE UNIQUE INDEX IF NOT EXISTS contacts_id_index ON contacts (id)',
   // Chats
   'CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY, "conversationTimestamp" INTEGER, data TEXT)',
