@@ -34,7 +34,7 @@
     "@bull-board/express": "^6.9.1",
     "@bull-board/nestjs": "^6.9.1",
     "@figuro/chatwoot-sdk": "^1.1.17",
-    "@liaoliaots/nestjs-redis": "^9",
+    "@liaoliaots/nestjs-redis": "^10.0.0",
     "@nestjs/axios": "^3.0.2",
     "@nestjs/bullmq": "^11.0.2",
     "@nestjs/common": "^11.0.0",
@@ -114,7 +114,9 @@
     "puppeteer": "^24.19.0",
     "whatwg-url": "13.0.0",
     "libsignal": "github:devlikeapro/libsignal-node#fork-master",
-    "axios": "^1.9.0"
+    "axios": "^1.9.0",
+    "@liaoliaots/nestjs-redis/@nestjs/common": "^11.0.0",
+    "@liaoliaots/nestjs-redis/@nestjs/core": "^11.0.0"
   },
   "devDependencies": {
     "@grpc/grpc-js": "^1.13.4",
