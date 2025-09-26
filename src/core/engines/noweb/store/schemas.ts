@@ -2,7 +2,7 @@ import { Field, Index, Schema } from '@waha/core/storage/Schema';
 
 export const NowebContactSchema = new Schema(
   'contacts',
-  [new Field('id', 'TEXT'), new Field('data', 'TEXT'), new Field('hasread', 'BOOLEAN')],
+  [new Field('id', 'TEXT'), new Field('data', 'TEXT'), new Field('hasread', 'BOOLEAN'), new Field('ai_actived', 'BOOLEAN'), new Field('ai_agent_id', 'TEXT'), new Field('type', 'JSONB')],
   [new Index('contacts_id_index', ['id'])],
 );
 
@@ -32,6 +32,7 @@ export const NowebMessagesSchema = new Schema(
     new Field('id', 'TEXT'),
     new Field('messageTimestamp', 'INTEGER'),
     new Field('data', 'TEXT'),
+    new Field('sendby', 'TEXT'),
   ],
   [
     new Index('messages_id_index', ['id']),
@@ -86,7 +87,7 @@ export const NOWEB_STORE_SCHEMA = [
 
 export const Migrations: string[] = [
   // Contacts
-  'CREATE TABLE IF NOT EXISTS contacts (id TEXT PRIMARY KEY, data TEXT, hasread BOOLEAN DEFAULT FALSE, ai_actived BOOLEAN DEFAULT null, ai_agent_id TEXT DEFAULT null)',
+  'CREATE TABLE IF NOT EXISTS contacts (id TEXT PRIMARY KEY, data TEXT, hasread BOOLEAN DEFAULT FALSE, ai_actived BOOLEAN DEFAULT null, ai_agent_id TEXT DEFAULT null, type JSONB DEFAULT null)',
   'CREATE UNIQUE INDEX IF NOT EXISTS contacts_id_index ON contacts (id)',
   // Chats
   'CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY, "conversationTimestamp" INTEGER, data TEXT)',
@@ -96,7 +97,7 @@ export const Migrations: string[] = [
   'CREATE TABLE IF NOT EXISTS groups (id TEXT PRIMARY KEY, data TEXT)',
   'CREATE UNIQUE INDEX IF NOT EXISTS groups_id_index ON groups (id)',
   // Messages
-  'CREATE TABLE IF NOT EXISTS messages (jid TEXT, id TEXT, "messageTimestamp" INTEGER, data TEXT)',
+  'CREATE TABLE IF NOT EXISTS messages (jid TEXT, id TEXT, "messageTimestamp" INTEGER, data TEXT, sendby TEXT DEFAULT null)',
   'CREATE UNIQUE INDEX IF NOT EXISTS messages_id_index ON messages (id)',
   'CREATE INDEX IF NOT EXISTS messages_jid_id_index ON messages (jid, id)',
   'CREATE INDEX IF NOT EXISTS messages_jid_timestamp_index ON messages (jid, "messageTimestamp")',

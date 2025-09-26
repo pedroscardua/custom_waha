@@ -1,10 +1,10 @@
 # https://waha.devlike.pro/docs/how-to/install/
 services:
-  waha:
+  wpp-engine:
     restart: always
     # https://waha.devlike.pro/docs/how-to/engines/#docker-images
     # https://portal.devlike.pro/docker-image
-    image: devlikeapro/waha-plus
+    image: pedroscardua/wpp-engine-secretarai:1
     # WAHA Core
     # image: devlikeapro/waha:latest
 
@@ -20,85 +20,44 @@ services:
         max-file: '10'
 
     ports:
-      - '127.0.0.1:3000:3000/tcp'
+      - '3000:3000/tcp'
 
-    volumes:
-      # Store sessions in the .sessions folder (comment it if you're using MongoDB)
-      - './sessions:/app/.sessions'
-
-      # Save media files
-      # https://waha.devlike.pro/docs/how-to/storages/#save-media-files-between-the-container-restarts
-      - './media:/app/.media'
-
-    env_file:
-      - .env
-
-# NOTE: Only if you're using PostgreSQL to save sessions
-# https://waha.devlike.pro/docs/how-to/storages/#media---postgresql
-#  postgres:
-#    image: postgres:17
-#    restart: always
-#    environment:
-#      POSTGRES_USER: postgres
-#      POSTGRES_PASSWORD: postgres
-#      POSTGRES_DB: postgres
-#    ports:
-#      - "127.0.0.1:5432:5432"
-#    volumes:
-#      - pg_data:/var/lib/postgresql/data
-#    command:
-#      - postgres
-#      - "-c"
-#      - "max_connections=3000"
-#    logging:
-#      driver: "json-file"
-#      options:
-#        max-size: "100m"
-#        max-file: "10"
-
-# NOTE: Only if you're using MongoDB
-# https://waha.devlike.pro/docs/how-to/storages/#sessions---mongodb
-# Uncomment this block if you're using MongoDB
-#  mongodb:
-#    image: mongo
-#    container_name: mongodb
-#    ports:
-#      - '127.0.0.1:27017:27017/tcp'
-#    volumes:
-#      - mongodb_data:/data/db
-#    environment:
-#      - MONGO_INITDB_ROOT_USERNAME=mongouser
-#      - MONGO_INITDB_ROOT_PASSWORD=mongopassword
-#    logging:
-#      driver: "json-file"
-#      options:
-#        max-size: "100m"
-#        max-file: "10"
-
-# NOTE: Only if you're using S3 to save media files
-# https://waha.devlike.pro/docs/how-to/storages/#media---s3
-# Uncomment this block if you're using AWS S3
-#  minio:
-#    image: quay.io/minio/minio
-#    container_name: minio
-#    restart: always
-#    ports:
-#      - '127.0.0.1:9000:9000'
-#      - '127.0.0.1:9001:9001'
-#    environment:
-#      MINIO_REGION: 'eu-west-2'
-#      MINIO_ROOT_USER: 'minioadmin'
-#      MINIO_ROOT_PASSWORD: 'minioadmin'
-#    volumes:
-#      - minio_data:/data
-#    command: server /data --console-address ":9001"
-#    logging:
-#      driver: "json-file"
-#      options:
-#        max-size: "100m"
-#        max-file: "10"
+    networks:
+      - network_swarm_public
+    
+    deploy:
+      # Define o modo de deploy do container
+      mode: replicated
+      # Define o numero de replicas do container (sempre 1)
+      replicas: 1
+      # Define o local de execução do container
+      placement:
+        constraints:
+         - node.role == manager
+        # - node.hostname == strategic01
+      # Define os recursos disponíveis para a Evolution
+      resources:
+        limits:
+          # Define a quantidade de CPU para o CodeChat para evitar travamento do Host
+          cpus: "1.5"
+          # Define a quantidade de RAM para o CodeChat para evitar travamento do Host
+          memory: 3072M
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.wpp-engine.rule=Host(`wppengine01.manager01.secretar.ai`)
+        - traefik.http.routers.wpp-engine.entrypoints=websecure
+        - traefik.http.routers.wpp-engine.tls.certresolver=letsencryptresolver
+        - traefik.http.routers.wpp-engine.priority=1
+        - traefik.http.routers.wpp-engine.service=wpp-engine
+        - traefik.http.services.wpp-engine.loadbalancer.server.port=3000
+        - traefik.http.services.wpp-engine.loadbalancer.passHostHeader=true
 
 volumes:
   mongodb_data: {}
   minio_data: {}
   pg_data: {}
+  
+networks:
+  network_swarm_public:
+    external: true
+    name: network_swarm_public

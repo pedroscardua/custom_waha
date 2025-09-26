@@ -21,6 +21,9 @@ export class MediaManager implements IMediaManager {
     maxTimeout: 500,
   };
 
+  // Timeout de 10 segundos para processamento de mídia
+  MEDIA_PROCESSING_TIMEOUT = 10000;
+
   constructor(
     private storage: IMediaStorage,
     private mimetypes: string[],
@@ -129,10 +132,27 @@ export class MediaManager implements IMediaManager {
       const data = await this.processMediaInternal(processor, message, session);
       media = { ...media, ...data };
     } catch (err) {
-      this.log.error(err, `Error processing media for message '${messageId}'`);
-      media.error = err;
-      // @ts-ignore
-      media.error.details = `${err.stack}`;
+      // Verificar se é erro de timeout ou GENERAL_ERROR
+      const isTimeout = err.message && err.message.includes('Timeout');
+      const isGeneralError = err.message && err.message.includes('GENERAL_ERROR');
+      
+      if (isTimeout || isGeneralError) {
+        // Para timeouts e erros GENERAL_ERROR, retornar mídia com erro mas sem falhar completamente
+        this.log.warn(
+          `Ignorando processamento de mídia para mensagem '${messageId}' devido a ${isTimeout ? 'timeout' : 'erro GENERAL_ERROR'}`,
+        );
+        media.error = {
+          type: isTimeout ? 'TIMEOUT' : 'GENERAL_ERROR',
+          message: err.message,
+          details: `${err.stack}`,
+        };
+      } else {
+        // Para outros erros, manter comportamento original
+        this.log.error(err, `Error processing media for message '${messageId}'`);
+        media.error = err;
+        // @ts-ignore
+        media.error.details = `${err.stack}`;
+      }
     }
     return media;
   }
@@ -184,14 +204,36 @@ export class MediaManager implements IMediaManager {
   private async withRetry(name: string, fn: CallableFunction) {
     const retryOptions = this.RETRY_OPTIONS;
     try {
-      return await promiseRetry((retry: CallableFunction, number: number) => {
-        return fn().catch(retry);
-      }, retryOptions);
+      // Aplicar timeout de 10 segundos para processamento de mídia
+      return await Promise.race([
+        promiseRetry((retry: CallableFunction, number: number) => {
+          return fn().catch(retry);
+        }, retryOptions),
+        new Promise((_, reject) => {
+          setTimeout(() => {
+            reject(new Error(`Timeout: ${name} excedeu o tempo limite de ${this.MEDIA_PROCESSING_TIMEOUT}ms`));
+          }, this.MEDIA_PROCESSING_TIMEOUT);
+        })
+      ]);
     } catch (error) {
-      this.log.error(
-        error,
-        `Failed to execute '${name}', tried '${retryOptions.retries}' times`,
-      );
+      // Verificar se é erro de timeout ou GENERAL_ERROR do WhatsApp
+      const isTimeout = error.message && error.message.includes('Timeout');
+      const isGeneralError = error.message && error.message.includes('GENERAL_ERROR');
+      
+      if (isTimeout) {
+        this.log.warn(
+          `Timeout ao executar '${name}' após ${this.MEDIA_PROCESSING_TIMEOUT}ms - ignorando processamento desta mídia`,
+        );
+      } else if (isGeneralError) {
+        this.log.warn(
+          `Erro GENERAL_ERROR do WhatsApp ao executar '${name}' - ignorando processamento desta mídia`,
+        );
+      } else {
+        this.log.error(
+          error,
+          `Failed to execute '${name}', tried '${retryOptions.retries}' times`,
+        );
+      }
       throw error;
     }
   }

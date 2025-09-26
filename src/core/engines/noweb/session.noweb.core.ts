@@ -2576,6 +2576,17 @@ export class NOWEBEngineMediaProcessor implements IMediaEngineProcessor<any> {
   }
 
   async getMediaBuffer(message: any): Promise<Buffer | null> {
+    const messageId = this.getMessageId(message);
+    const chatId = this.getChatId(message);
+    
+    this.logger.debug({
+      key: {
+        remoteJid: message.key.remoteJid,
+        fromMe: message.key.fromMe,
+        id: messageId,
+      },
+    }, 'sending reupload media request...');
+
     const content = extractMediaContent(message.message);
     // Fix Stickers
     // https://github.com/devlikeapro/waha/issues/504
@@ -2585,19 +2596,41 @@ export class NOWEBEngineMediaProcessor implements IMediaEngineProcessor<any> {
       content.url = null;
     }
 
-    return (await downloadMediaMessage(
-      message,
-      'buffer',
-      {},
-      {
-        logger: this.logger,
-        reuploadRequest: this.session.sock.updateMediaMessage,
-      },
-    ).finally(() => {
-      // Fix Stickers - set url back, just to have it in the response
-      // https://github.com/devlikeapro/waha/issues/504
-      content.url = url;
-    })) as Buffer;
+    try {
+      const buffer = await downloadMediaMessage(
+        message,
+        'buffer',
+        {},
+        {
+          logger: this.logger,
+          reuploadRequest: this.session.sock.updateMediaMessage,
+        },
+      ).finally(() => {
+        // Fix Stickers - set url back, just to have it in the response
+        // https://github.com/devlikeapro/waha/issues/504
+        content.url = url;
+      }) as Buffer;
+
+      this.logger.debug({
+        key: {
+          remoteJid: message.key.remoteJid,
+          fromMe: message.key.fromMe,
+          id: messageId,
+        },
+      }, 'media download completed successfully');
+
+      return buffer;
+    } catch (error) {
+      this.logger.error({
+        key: {
+          remoteJid: message.key.remoteJid,
+          fromMe: message.key.fromMe,
+          id: messageId,
+        },
+        error: error,
+      }, 'failed to download media');
+      throw error;
+    }
   }
 
   getFilename(message: any): string | null {
