@@ -225,6 +225,17 @@ export class WhatsappSessionNoWebPlus extends WhatsappSessionNoWebCore {
     const chatId = toJID(this.ensureSuffix(request.chatId));
     const options = await this.getMessageOptions(request);
     message.ptv = parseBool(request.asNote);
+    const returnSock = await this.sock.sendMessage(chatId, message, options);
+    // update database with sendby (with retry since message might not be saved yet)
+    if (request.sendby) {
+      // Execute asynchronously without waiting
+      setImmediate(() => {
+        this.updateSendbyWithRetry(returnSock.key.id, request.sendby).catch(error => {
+          console.error('Failed to update sendby:', error);
+        });
+      });
+    }
+    return returnSock;
     return this.sock.sendMessage(chatId, message, options);
   }
 

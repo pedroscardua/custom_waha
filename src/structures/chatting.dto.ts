@@ -364,6 +364,8 @@ export class MessageVideoRequest extends ChatRequest {
 
   @ConvertApiProperty()
   convert: boolean;
+
+  sendby?: string;
 }
 
 export class MessageLinkPreviewRequest extends ChatRequest {

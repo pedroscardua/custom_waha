@@ -861,7 +861,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     return returnSock;
   }
 
-  private async updateSendbyWithRetry(messageId: string, sendby: string, maxRetries: number = 10) {
+  async updateSendbyWithRetry(messageId: string, sendby: string, maxRetries: number = 10) {
     for (let i = 0; i < maxRetries; i++) {
       try {
         const result = await this.store.updateSendbyMessage(messageId, sendby);
