@@ -67,4 +67,6 @@ export interface INowebStore {
   findPNByLid(lid: string): Promise<string | null>;
 
   findLidByPN(pn: string): Promise<string | null>;
+
+  updateSendbyMessage(messageId: string, sendby: string): Promise<boolean>;
 }

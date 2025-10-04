@@ -130,4 +130,8 @@ export class NowebInMemoryStore implements INowebStore {
   getLidsCount(): Promise<number> {
     throw new BadRequestException(this.errorMessage);
   }
+
+  async updateSendbyMessage(messageId: string, sendby: string): Promise<boolean> {
+    throw new BadRequestException('updateSendbyMessage não é suportado no NowebInMemoryStore. Use PostgreSQL.');
+  }
 }

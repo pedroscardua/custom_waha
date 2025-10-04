@@ -68,4 +68,20 @@ export class MongoMessagesRepository
   deleteAllByJid(jid: string): Promise<void> {
     return this.deleteBy({ jid: jid });
   }
+
+  async updateSendbyMessage(messageId: string, sendby: string): Promise<boolean> {
+    const entity = await this.getBy({ id: messageId });
+    if (!entity) {
+      return false;
+    }
+    
+    // Atualiza o campo sendby no JSON data
+    if (!entity.data) {
+      entity.data = {};
+    }
+    entity.data.sendby = sendby;
+    
+    await this.upsertOne(entity);
+    return true;
+  }
 }

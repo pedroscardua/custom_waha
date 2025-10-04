@@ -23,4 +23,6 @@ export interface IMessagesRepository {
   deleteByJidByIds(jid: string, ids: string[]): Promise<void>;
 
   deleteAllByJid(jid: string): Promise<void>;
+
+  updateSendbyMessage(messageId: string, sendby: string): Promise<boolean>;
 }

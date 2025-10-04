@@ -178,6 +178,8 @@ export class MessageContactVcardRequest extends ChatRequest {
 export class MessageTextRequest extends ChatRequest {
   text: string = 'Hi there!';
 
+  sendby?: string;
+
   @ApiHideProperty()
   mentions?: string[];
 

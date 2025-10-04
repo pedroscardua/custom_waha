@@ -83,4 +83,20 @@ export class SqlMessagesMethods {
   deleteAllByJid(jid: string): Promise<void> {
     return this.repository.deleteBy({ jid: jid });
   }
+
+  async updateSendbyMessage(messageId: string, sendby: string): Promise<boolean> {
+    const entity = await this.repository.getBy({ id: messageId });
+    if (!entity) {
+      return false;
+    }
+    
+    // Atualiza o campo sendby no JSON data
+    if (!entity.data) {
+      entity.data = {};
+    }
+    entity.data.sendby = sendby;
+    
+    await this.repository.upsertOne(entity);
+    return true;
+  }
 }

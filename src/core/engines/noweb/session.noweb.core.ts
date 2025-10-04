@@ -848,7 +848,35 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     };
     const options: any = await this.getMessageOptions(request);
     options.linkPreviewHighQuality = request.linkPreviewHighQuality;
-    return this.sock.sendMessage(chatId, message, options);
+    const returnSock = await this.sock.sendMessage(chatId, message, options);
+    // update database with sendby (with retry since message might not be saved yet)
+    if (request.sendby) {
+      // Execute asynchronously without waiting
+      setImmediate(() => {
+        this.updateSendbyWithRetry(returnSock.key.id, request.sendby).catch(error => {
+          console.error('Failed to update sendby:', error);
+        });
+      });
+    }
+    return returnSock;
+  }
+
+  private async updateSendbyWithRetry(messageId: string, sendby: string, maxRetries: number = 10) {
+    for (let i = 0; i < maxRetries; i++) {
+      try {
+        const result = await this.store.updateSendbyMessage(messageId, sendby);
+        if (result) {
+          console.log(`DEBUG - sendby updated successfully on attempt ${i + 1}`);
+          return;
+        }
+      } catch (error) {
+        console.log(`DEBUG - updateSendbyMessage attempt ${i + 1} failed:`, error.message);
+      }
+      
+      // Wait before retry (exponential backoff)
+      await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+    }
+    console.log(`DEBUG - Failed to update sendby after ${maxRetries} attempts`);
   }
 
   public deleteMessage(chatId: string, messageId: string) {

@@ -54,4 +54,8 @@ export class PsqlMessagesRepository
   deleteAllByJid(jid: string): Promise<void> {
     return this.methods.deleteAllByJid(jid);
   }
+
+  async updateSendbyMessage(messageId: string, sendby: string): Promise<boolean> {
+    return this.methods.updateSendbyMessage(messageId, sendby);
+  }
 }

@@ -754,4 +754,16 @@ export class NowebPersistentStore implements INowebStore {
   findLidByPN(pn: string): Promise<string | null> {
     return this.lidRepo.findLidByPN(pn);
   }
+
+  async updateSendbyMessage(messageId: string, sendby: string): Promise<boolean> {
+    // Verifica se o storage é PostgreSQL (apenas PostgreSQL suporta sendby)
+    const isPostgreSQL = this.storage.constructor.name === 'PsqlStorage';
+    
+    if (!isPostgreSQL) {
+      this.logger.warn('updateSendbyMessage só é suportado com PostgreSQL. Storage atual: ' + this.storage.constructor.name);
+      return false;
+    }
+    
+    return this.messagesRepo.updateSendbyMessage(messageId, sendby);
+  }
 }
