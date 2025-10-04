@@ -318,6 +318,8 @@ export class MessageFileRequest extends FileRequest {
 
   @ReplyToProperty()
   reply_to?: string;
+
+  sendby?: string;
 }
 
 @ApiExtraModels(VoiceBinaryFile, VoiceRemoteFile)
