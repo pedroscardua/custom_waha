@@ -311,6 +311,8 @@ export class MessageImageRequest extends FileRequest {
 
   @ReplyToProperty()
   reply_to?: string;
+
+  sendby?: string;
 }
 
 export class MessageFileRequest extends FileRequest {
