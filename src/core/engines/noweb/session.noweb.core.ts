@@ -913,7 +913,17 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     const contacts = request.contacts.map((el) => ({ vcard: toVcardV3(el) }));
     const options = await this.getMessageOptions(request);
     const msg = { contacts: { contacts: contacts } };
-    return await this.sock.sendMessage(chatId, msg, options);
+    const returnSock = await this.sock.sendMessage(chatId, msg, options);
+    // update database with sendby (with retry since message might not be saved yet)
+    if (request.sendby) {
+      // Execute asynchronously without waiting
+      setImmediate(() => {
+        this.updateSendbyWithRetry(returnSock.key.id, request.sendby).catch(error => {
+          console.error('Failed to update sendby:', error);
+        });
+      });
+    }
+    return returnSock;
   }
 
   async sendPoll(request: MessagePollRequest) {

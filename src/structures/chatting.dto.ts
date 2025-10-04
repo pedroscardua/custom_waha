@@ -173,6 +173,8 @@ export class MessageContactVcardRequest extends ChatRequest {
 
   @ReplyToProperty()
   reply_to?: string;
+
+  sendby?: string;
 }
 
 export class MessageTextRequest extends ChatRequest {
