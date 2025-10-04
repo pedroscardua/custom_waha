@@ -291,6 +291,8 @@ export class MessageLocationRequest extends ChatRequest {
 
   @ReplyToProperty()
   reply_to?: string;
+
+  sendby?: string;
 }
 
 @ApiExtraModels(BinaryFile, RemoteFile)
