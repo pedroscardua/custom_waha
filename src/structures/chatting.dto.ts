@@ -335,6 +335,8 @@ export class MessageVoiceRequest extends ChatRequest {
 
   @ConvertApiProperty()
   convert: boolean;
+
+  sendby?: string;
 }
 
 @ApiExtraModels(VideoRemoteFile, VideoBinaryFile)
