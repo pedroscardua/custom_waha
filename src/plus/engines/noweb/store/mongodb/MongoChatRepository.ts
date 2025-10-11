@@ -39,4 +39,19 @@ export class MongoChatRepository
     const rows = await query.toArray();
     return rows.map(MongoRepository.revive);
   }
+
+  async incrementUnreadCount(chatId: string): Promise<boolean> {
+    const entity = await this.getBy({ id: chatId });
+    if (!entity) {
+      return false;
+    }
+    if (!entity.data) {
+      entity.data = {};
+    }
+    // Incrementa o unreadCount
+    const currentCount = entity.data.unreadCount || 0;
+    entity.data.unreadCount = currentCount + 1;
+    await this.upsertOne(entity);
+    return true;
+  }
 }

@@ -22,4 +22,6 @@ export interface IChatRepository {
   save(chat: Chat): Promise<void>;
 
   upsertMany(chats: Chat[]): Promise<void>;
+
+  incrementUnreadCount(chatId: string): Promise<boolean>;
 }

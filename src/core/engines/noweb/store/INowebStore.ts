@@ -69,4 +69,6 @@ export interface INowebStore {
   findLidByPN(pn: string): Promise<string | null>;
 
   updateSendbyMessage(messageId: string, sendby: string): Promise<boolean>;
+
+  incrementUnreadCount(chatId: string): Promise<boolean>;
 }

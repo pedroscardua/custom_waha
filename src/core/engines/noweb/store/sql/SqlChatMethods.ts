@@ -29,4 +29,21 @@ export class SqlChatMethods {
     query = this.repository.pagination(query, pagination);
     return await this.repository.all(query);
   }
+
+  async incrementUnreadCount(chatId: string): Promise<boolean> {
+    const entity = await this.repository.getBy({ id: chatId });
+    console.log('[incrementUnreadCount]entity', entity);
+    if (!entity) {
+      return false;
+    }
+    if (!entity.data) {
+      entity.data = {};
+    }
+    // Incrementa o unreadCount
+    const currentCount = entity.data.unreadCount || 0;
+    entity.data.unreadCount = currentCount + 1;
+    entity.unreadCount = currentCount + 1;
+    await this.repository.upsertOne(entity);
+    return true;
+  }
 }

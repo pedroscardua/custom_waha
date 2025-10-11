@@ -134,4 +134,8 @@ export class NowebInMemoryStore implements INowebStore {
   async updateSendbyMessage(messageId: string, sendby: string): Promise<boolean> {
     throw new BadRequestException('updateSendbyMessage não é suportado no NowebInMemoryStore. Use PostgreSQL.');
   }
+
+  async incrementUnreadCount(chatId: string): Promise<boolean> {
+    throw new BadRequestException('incrementUnreadCount não é suportado no NowebInMemoryStore. Use PostgreSQL.');
+  }
 }

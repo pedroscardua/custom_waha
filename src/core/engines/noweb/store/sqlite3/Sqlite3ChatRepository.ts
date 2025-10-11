@@ -33,4 +33,8 @@ export class Sqlite3ChatRepository
   ): Promise<Chat[]> {
     return this.methods.getAllWithMessages(pagination, broadcast, filter);
   }
+
+  incrementUnreadCount(chatId: string): Promise<boolean> {
+    return this.methods.incrementUnreadCount(chatId);
+  }
 }

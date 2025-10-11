@@ -1193,7 +1193,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
   async getChats(pagination: PaginationParams) {
     const chats = await this.store.getChats(pagination, true);
     // Remove unreadCount, it's not ready yet
-    chats.forEach((chat) => delete chat.unreadCount);
+    //chats.forEach((chat) => delete chat.unreadCount);
     return chats;
   }
 
@@ -1211,7 +1211,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
 
     const chats = await this.store.getChats(pagination, false, jidFilter);
     // Remove unreadCount, it's not ready yet
-    chats.forEach((chat) => delete chat.unreadCount);
+    // chats.forEach((chat) => delete chat.unreadCount);
 
     const promises = [];
     for (const chat of chats) {

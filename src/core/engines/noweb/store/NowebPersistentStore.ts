@@ -271,6 +271,21 @@ export class NowebPersistentStore implements INowebStore {
     this.logger.debug(
       `messages.upsert - ${messages.length} got messages, ${realMessages.length} real messages`,
     );
+
+    // Incrementa unreadCount para mensagens recebidas (fromMe = false) apenas no PostgreSQL
+    for (const message of realMessages) {
+      if (message.key && !message.key.fromMe) {
+        const chatId = message.key.remoteJid;
+        if (chatId) {
+          // Executa assincronamente sem bloquear
+          setImmediate(() => {
+            this.incrementUnreadCount(chatId).catch(error => {
+              this.logger.error(`Failed to increment unreadCount for chat ${chatId}:`, error);
+            });
+          });
+        }
+      }
+    }
   }
 
   private async onMessageUpdate(updates) {
@@ -765,5 +780,17 @@ export class NowebPersistentStore implements INowebStore {
     }
     
     return this.messagesRepo.updateSendbyMessage(messageId, sendby);
+  }
+
+  async incrementUnreadCount(chatId: string): Promise<boolean> {
+    // Verifica se o storage é PostgreSQL (apenas PostgreSQL suporta incrementUnreadCount)
+    const isPostgreSQL = this.storage.constructor.name === 'PsqlStorage';
+    
+    if (!isPostgreSQL) {
+      this.logger.debug('incrementUnreadCount só é suportado com PostgreSQL. Storage atual: ' + this.storage.constructor.name);
+      return false;
+    }
+    
+    return this.chatRepo.incrementUnreadCount(chatId);
   }
 }
