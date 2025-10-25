@@ -54,4 +54,18 @@ export class MongoChatRepository
     await this.upsertOne(entity);
     return true;
   }
+
+  async resetUnreadCount(chatId: string): Promise<boolean> {
+    const entity = await this.getBy({ id: chatId });
+    if (!entity) {
+      return false;
+    }
+    if (!entity.data) {
+      entity.data = {};
+    }
+    // Zera o unreadCount
+    entity.data.unreadCount = 0;
+    await this.upsertOne(entity);
+    return true;
+  }
 }

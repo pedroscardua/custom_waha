@@ -1190,6 +1190,14 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     return this.readChatMessagesWSImpl(chatId, request);
   }
 
+  /**
+   * Normaliza o chatId para o formato usado no banco de dados
+   * Converte de @c.us para @s.whatsapp.net conforme necessário
+   */
+  protected normalizeChatIdForStore(chatId: string): string {
+    return toJID(chatId);
+  }
+
   public async getChatMessage(
     chatId: string,
     messageId: string,

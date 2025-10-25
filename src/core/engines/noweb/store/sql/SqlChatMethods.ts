@@ -46,4 +46,21 @@ export class SqlChatMethods {
     await this.repository.upsertOne(entity);
     return true;
   }
+
+  async resetUnreadCount(chatId: string): Promise<boolean> {
+    console.log('[resetUnreadCount]resetUnreadCount', chatId);
+    const entity = await this.repository.getBy({ id: chatId });
+    console.log('[resetUnreadCount]entity', entity);
+    if (!entity) {
+      return false;
+    }
+    if (!entity.data) {
+      entity.data = {};
+    }
+    // Zera o unreadCount
+    entity.data.unreadCount = 0;
+    entity.unreadCount = 0;
+    await this.repository.upsertOne(entity);
+    return true;
+  }
 }

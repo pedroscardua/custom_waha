@@ -36,4 +36,8 @@ export class PsqlChatRepository
   incrementUnreadCount(chatId: string): Promise<boolean> {
     return this.methods.incrementUnreadCount(chatId);
   }
+
+  resetUnreadCount(chatId: string): Promise<boolean> {
+    return this.methods.resetUnreadCount(chatId);
+  }
 }

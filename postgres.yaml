@@ -23,7 +23,7 @@ services:
       ]
     # configura a porta do serviço do postgres para acesso externo
     ports:
-      - 5432:5432
+      - 15432:5432
     # configura o volume do serviço do postgres
     volumes:
       # para salvar no volume do Docker

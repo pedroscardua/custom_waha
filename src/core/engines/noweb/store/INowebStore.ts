@@ -71,4 +71,6 @@ export interface INowebStore {
   updateSendbyMessage(messageId: string, sendby: string): Promise<boolean>;
 
   incrementUnreadCount(chatId: string): Promise<boolean>;
+
+  resetUnreadCount(chatId: string): Promise<boolean>;
 }

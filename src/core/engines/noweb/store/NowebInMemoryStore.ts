@@ -138,4 +138,8 @@ export class NowebInMemoryStore implements INowebStore {
   async incrementUnreadCount(chatId: string): Promise<boolean> {
     throw new BadRequestException('incrementUnreadCount não é suportado no NowebInMemoryStore. Use PostgreSQL.');
   }
+
+  async resetUnreadCount(chatId: string): Promise<boolean> {
+    throw new BadRequestException('resetUnreadCount não é suportado no NowebInMemoryStore. Use PostgreSQL.');
+  }
 }

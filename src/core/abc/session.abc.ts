@@ -180,6 +180,7 @@ export abstract class WhatsappSession {
   protected engineConfig?: any;
   protected unpairing: boolean = false;
   protected jids: JidFilter;
+  protected store?: any;
 
   private _status: WAHASessionStatus;
   private shouldPrintQR: boolean;
@@ -589,7 +590,19 @@ export abstract class WhatsappSession {
     const { query, filter } = MessagesForRead(chatId, request);
     const messages = await this.getChatMessages(chatId, query, filter);
     this.logger.debug(`Found ${messages.length} messages to read`);
+    
+    // Normaliza o chatId para o formato usado no banco de dados
+    const normalizedChatId = this.normalizeChatIdForStore(chatId);
+    
     if (messages.length === 0) {
+      if (this.store && typeof this.store.resetUnreadCount === 'function') {
+        try {
+          await this.store.resetUnreadCount(normalizedChatId);
+          this.logger.debug(`Reset unreadCount for chat ${normalizedChatId} (original: ${chatId})`);
+        } catch (error) {
+          this.logger.error(`Failed to reset unreadCount for chat ${normalizedChatId}:`, error);
+        }
+      }
       return { ids: [] };
     }
     const ids = messages.map((m) => m.id);
@@ -599,6 +612,19 @@ export abstract class WhatsappSession {
       session: '',
     };
     await this.sendSeen(seen);
+    
+    // Zera o unreadCount no banco de dados após marcar mensagens como lidas
+    // Nota: this.store só está disponível nas implementações específicas (noweb, webjs, etc.)
+    // A verificação será feita nas implementações concretas
+    if (this.store && typeof this.store.resetUnreadCount === 'function') {
+      try {
+        await this.store.resetUnreadCount(normalizedChatId);
+        this.logger.debug(`Reset unreadCount for chat ${normalizedChatId} (original: ${chatId})`);
+      } catch (error) {
+        this.logger.error(`Failed to reset unreadCount for chat ${normalizedChatId}:`, error);
+      }
+    }
+    
     return { ids: ids };
   }
 
@@ -1043,6 +1069,18 @@ export abstract class WhatsappSession {
       id: parts[2],
       _serialized: messageId,
     };
+  }
+
+  /**
+   * Normaliza o chatId para o formato usado no banco de dados
+   * Implementações específicas podem sobrescrever este método
+   * @param chatId - ID do chat da API
+   * @returns ID normalizado para o banco de dados
+   */
+  protected normalizeChatIdForStore(chatId: string): string {
+    // Implementação padrão - retorna o chatId sem modificação
+    // Implementações específicas (noweb, webjs, etc.) devem sobrescrever este método
+    return chatId;
   }
 
   protected printQR(qr: QR) {
