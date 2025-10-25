@@ -931,7 +931,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
             console.log(`DEBUG - ✅ sendby retrieved successfully on attempt ${i + 1}: ${message.data.sendby}`);
             return message.data.sendby;
           } else {
-            i = maxRetries;
+            //i = maxRetries;
             console.log(`DEBUG - ❌ Message found but no sendby in data. Data structure:`, {
               hasData: !!message.data,
               dataKeys: message.data ? Object.keys(message.data) : 'no data',
