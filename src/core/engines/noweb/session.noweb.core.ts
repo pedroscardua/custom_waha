@@ -931,6 +931,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
             console.log(`DEBUG - ✅ sendby retrieved successfully on attempt ${i + 1}: ${message.data.sendby}`);
             return message.data.sendby;
           } else {
+            i = maxRetries;
             console.log(`DEBUG - ❌ Message found but no sendby in data. Data structure:`, {
               hasData: !!message.data,
               dataKeys: message.data ? Object.keys(message.data) : 'no data',
@@ -1990,11 +1991,11 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       isMine,
     );
     messagesFromMe$ = messagesFromMe$.pipe(
-      mergeMap((msg) => this.processIncomingMessage(msg, true)),
+      mergeMap((msg) => this.processIncomingMessage(msg, true, true)), // true = shouldFetchSendby
       share(), // share it so we don't process twice in message.any
     );
     messagesFromOthers$ = messagesFromOthers$.pipe(
-      mergeMap((msg) => this.processIncomingMessage(msg, true)),
+      mergeMap((msg) => this.processIncomingMessage(msg, true, true)), // true = shouldFetchSendby
       share(), // share it so we don't process twice in message.any
     );
     const messagesFromAll$ = merge(messagesFromMe$, messagesFromOthers$);
@@ -2362,18 +2363,19 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
   protected async processIncomingMessage(
     message,
     downloadMedia: boolean,
+    shouldFetchSendby: boolean = false,
   ): Promise<WAMessage | null> {
     // Filter
     if (!this.shouldProcessIncomingMessage(message)) {
       return null;
     }
     
-    // Try to get sendby from database for fromMe messages
+    // Try to get sendby from database for fromMe messages (only when shouldFetchSendby is true)
     let sendby: string | null = null;
-    if (message.key && message.key.fromMe) {
+    if (shouldFetchSendby && message.key && message.key.fromMe) {
       //const messageId = buildMessageId(message.key);
       const messageId = message.key.id;
-      console.log(`DEBUG - Processing fromMe message, attempting to retrieve sendby for messageId: ${messageId}`);
+      console.log(`DEBUG - Processing fromMe message via websocket, attempting to retrieve sendby for messageId: ${messageId}`);
       console.log(`DEBUG - Message key details:`, {
         id: message.key.id,
         remoteJid: message.key.remoteJid,
@@ -2394,8 +2396,10 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
           stack: error.stack
         });
       }
+    } else if (shouldFetchSendby) {
+      //console.log(`DEBUG - Message is not fromMe, skipping sendby retrieval`);
     } else {
-      console.log(`DEBUG - Message is not fromMe, skipping sendby retrieval`);
+      //console.log(`DEBUG - Processing via API, skipping sendby retrieval`);
     }
     
     // Convert
