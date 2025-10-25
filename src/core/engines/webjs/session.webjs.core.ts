@@ -1766,6 +1766,7 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
       // @ts-ignore
       ack: message.ack,
       ackName: WAMessageAck[message.ack] || ACK_UNKNOWN,
+      sendBy: (message as any).sendBy || null,
       location: message.location,
       vCards: message.vCards,
       replyTo: replyTo,

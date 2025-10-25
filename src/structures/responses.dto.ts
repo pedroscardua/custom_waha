@@ -72,6 +72,12 @@ export class WAMessage extends WAMessageBase {
   hasMedia: boolean;
 
   @ApiProperty({
+    description: 'The device that sent the message - either API or APP. Available in events (webhooks/websockets) only and only "fromMe: true" messages.',
+    example: MessageSource.API,
+  })
+  sendBy: string;
+
+  @ApiProperty({
     description: 'Media object for the message if any and downloaded',
   })
   media?: WAMedia;

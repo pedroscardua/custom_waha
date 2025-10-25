@@ -862,21 +862,108 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
   }
 
   async updateSendbyWithRetry(messageId: string, sendby: string, maxRetries: number = 10) {
+    console.log(`DEBUG - Starting sendby update for messageId: ${messageId}, sendby: ${sendby}`);
+    
     for (let i = 0; i < maxRetries; i++) {
       try {
+        console.log(`DEBUG - Update attempt ${i + 1}/${maxRetries} - Updating sendby for messageId: ${messageId}`);
+        
         const result = await this.store.updateSendbyMessage(messageId, sendby);
         if (result) {
-          console.log(`DEBUG - sendby updated successfully on attempt ${i + 1}`);
+          console.log(`DEBUG - ✅ sendby updated successfully on attempt ${i + 1} for messageId: ${messageId}`);
+          
+          // Verify the update by trying to retrieve it
+          try {
+            const verifyMessage = await this.store.getMessageById(ALL_JID, messageId);
+            if (verifyMessage && verifyMessage.data && verifyMessage.data.sendby) {
+              console.log(`DEBUG - ✅ Verification successful: sendby is now in database: ${verifyMessage.data.sendby}`);
+            } else {
+              console.log(`DEBUG - ⚠️ Verification failed: sendby not found in database after update`);
+            }
+          } catch (verifyError) {
+            console.log(`DEBUG - ⚠️ Verification error:`, verifyError.message);
+          }
+          
           return;
+        } else {
+          console.log(`DEBUG - ❌ updateSendbyMessage returned false on attempt ${i + 1}`);
         }
       } catch (error) {
-        console.log(`DEBUG - updateSendbyMessage attempt ${i + 1} failed:`, error.message);
+        console.log(`DEBUG - ❌ updateSendbyMessage attempt ${i + 1} failed:`, {
+          error: error.message,
+          stack: error.stack,
+          messageId: messageId,
+          sendby: sendby
+        });
       }
       
       // Wait before retry (exponential backoff)
-      await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+      if (i < maxRetries - 1) {
+        const delay = 1000 * (i + 1);
+        console.log(`DEBUG - Waiting ${delay}ms before next update attempt...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
     }
-    console.log(`DEBUG - Failed to update sendby after ${maxRetries} attempts`);
+    
+    console.log(`DEBUG - ❌ Failed to update sendby after ${maxRetries} attempts for messageId: ${messageId}`);
+    console.log(`DEBUG - This could mean:`);
+    console.log(`DEBUG - 1. Message not found in database`);
+    console.log(`DEBUG - 2. Database connection issues`);
+    console.log(`DEBUG - 3. Message ID format mismatch`);
+    console.log(`DEBUG - 4. Storage type doesn't support sendby (only PostgreSQL/MongoDB support it)`);
+  }
+
+  async getSendbyWithRetry(messageId: string, maxRetries: number = 5): Promise<string | null> {
+    console.log(`DEBUG - Starting sendby retrieval for messageId: ${messageId}`);
+    
+    for (let i = 0; i < maxRetries; i++) {
+      try {
+        console.log(`DEBUG - Attempt ${i + 1}/${maxRetries} - Searching for messageId: ${messageId}`);
+        
+        // Try to get message by ID from all chats
+        const message = await this.store.getMessageById(ALL_JID, messageId);
+        
+        if (message) {
+          console.log(`DEBUG - Message found! Checking for sendby...`);
+          console.log(`DEBUG - Message data:`, JSON.stringify(message.data, null, 2));
+          
+          if (message.data && message.data.sendby) {
+            console.log(`DEBUG - ✅ sendby retrieved successfully on attempt ${i + 1}: ${message.data.sendby}`);
+            return message.data.sendby;
+          } else {
+            console.log(`DEBUG - ❌ Message found but no sendby in data. Data structure:`, {
+              hasData: !!message.data,
+              dataKeys: message.data ? Object.keys(message.data) : 'no data',
+              sendbyValue: message.data?.sendby
+            });
+          }
+        } else {
+          console.log(`DEBUG - ❌ Message not found in database for messageId: ${messageId}`);
+        }
+      } catch (error) {
+        console.log(`DEBUG - ❌ Error on attempt ${i + 1}:`, {
+          error: error.message,
+          stack: error.stack,
+          messageId: messageId
+        });
+      }
+      
+      // Wait before retry (shorter delay for retrieval)
+      if (i < maxRetries - 1) {
+        const delay = 500 * (i + 1);
+        console.log(`DEBUG - Waiting ${delay}ms before next attempt...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+    
+    console.log(`DEBUG - ❌ Failed to retrieve sendby after ${maxRetries} attempts for messageId: ${messageId}`);
+    console.log(`DEBUG - This could mean:`);
+    console.log(`DEBUG - 1. Message not yet saved to database`);
+    console.log(`DEBUG - 2. Message exists but sendby field is missing`);
+    console.log(`DEBUG - 3. Database connection issues`);
+    console.log(`DEBUG - 4. Message ID format mismatch`);
+    
+    return null;
   }
 
   public deleteMessage(chatId: string, messageId: string) {
@@ -2280,11 +2367,48 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     if (!this.shouldProcessIncomingMessage(message)) {
       return null;
     }
+    
+    // Try to get sendby from database for fromMe messages
+    let sendby: string | null = null;
+    if (message.key && message.key.fromMe) {
+      //const messageId = buildMessageId(message.key);
+      const messageId = message.key.id;
+      console.log(`DEBUG - Processing fromMe message, attempting to retrieve sendby for messageId: ${messageId}`);
+      console.log(`DEBUG - Message key details:`, {
+        id: message.key.id,
+        remoteJid: message.key.remoteJid,
+        fromMe: message.key.fromMe,
+        participant: message.key.participant
+      });
+      
+      try {
+        sendby = await this.getSendbyWithRetry(messageId);
+        if (sendby) {
+          console.log(`DEBUG - ✅ Successfully retrieved sendby: ${sendby}`);
+        } else {
+          console.log(`DEBUG - ❌ No sendby found for messageId: ${messageId}`);
+        }
+      } catch (error) {
+        console.log(`DEBUG - ❌ Exception while getting sendby for message ${messageId}:`, {
+          error: error.message,
+          stack: error.stack
+        });
+      }
+    } else {
+      console.log(`DEBUG - Message is not fromMe, skipping sendby retrieval`);
+    }
+    
     // Convert
     const wamessage = this.toWAMessageSafe(message);
     if (!wamessage) {
       return null;
     }
+    
+    // Set sendby if found
+    if (sendby) {
+      wamessage.sendBy = sendby;
+    }
+    
     // Media
     if (downloadMedia) {
       const media = await this.downloadMediaSafe(message);
@@ -2328,6 +2452,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       ack: ack,
       // @ts-ignore
       ackName: WAMessageAck[ack] || ACK_UNKNOWN,
+      sendBy: message.sendBy,
       location: message.location,
       vCards: message.vCards,
       replyTo: replyTo,

@@ -1993,6 +1993,7 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       ack: ack,
       // @ts-ignore
       ackName: WAMessageAck[ack] || ACK_UNKNOWN,
+      sendBy: (message as any).sendBy || null,
       replyTo: replyTo,
       _data: message,
     };
